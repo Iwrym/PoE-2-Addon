@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#101113" />
+  <title>Astral — Path of Exile 2 Radar</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101113;--panel:#17191c;--panel2:#1c1e21;--line:#2c2e31;--muted:#85878b;--text:#e7e3db;--gold:#c4a878;--gold2:#927b58;--mint:#88b9a0;--blue:#83a7cc;--rust:#cb856e}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;min-height:100vh}
+    button,select{font:inherit;color:inherit}button{cursor:pointer} .app{min-height:100vh;display:grid;grid-template-rows:68px 1fr;max-width:1800px;margin:auto}
+    header{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#131416;z-index:2}
+    .brand{display:flex;align-items:center;gap:13px}.brand-mark{width:31px;height:31px;border:1px solid var(--gold2);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:18px}.brand-name{font-family:'Playfair Display',serif;font-size:19px;letter-spacing:.05em}.brand-sub{font:10px 'DM Mono',monospace;color:#777;letter-spacing:.14em;margin-top:3px}.header-right{display:flex;align-items:center;gap:20px}.build-tag,.source-tag{font:10px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#a5a39d;border:1px solid #393a3a;padding:7px 9px}.connection{display:flex;align-items:center;gap:8px;color:#a7a69f;font:10px 'DM Mono',monospace;letter-spacing:.05em}.dot{width:6px;height:6px;border-radius:100%;background:var(--gold);box-shadow:0 0 8px #c4a87866}
+    main{display:grid;grid-template-columns:278px minmax(400px,1fr) 288px;min-height:0;height:calc(100vh - 68px)}
+    aside{background:var(--panel);min-height:0;display:flex;flex-direction:column}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}
+    .side-head{height:58px;padding:0 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.eyebrow{font:10px 'DM Mono',monospace;color:#8e8e8a;letter-spacing:.13em;text-transform:uppercase}.side-body{padding:19px 20px;overflow:auto}.section{margin-bottom:25px}.section-title{font:10px 'DM Mono',monospace;color:#96948c;letter-spacing:.13em;text-transform:uppercase;margin:0 0 13px}.field-label{font-size:11px;color:#b0aea7;display:block;margin:0 0 8px}.select{width:100%;background:#202225;border:1px solid #36383a;padding:10px 11px;border-radius:3px;outline:none}.select:focus{border-color:var(--gold2)}.map-card{margin-top:12px;border:1px solid #353638;background:#1d1f21;padding:13px;border-radius:3px}.map-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.map-title{font-size:13px;font-weight:600}.badge{font:9px 'DM Mono',monospace;color:#c3a77b;background:#352e22;padding:4px 6px;letter-spacing:.08em}.map-meta{font:10px 'DM Mono',monospace;color:#878984;line-height:1.8}.map-meta b{color:#c7c2b6;font-weight:400}
+    .stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #292b2d;color:#a4a39d;font-size:11px}.stat-row:last-child{border:0}.stat-row b{font:11px 'DM Mono',monospace;color:#d2cfc7;font-weight:400}
+    .toggle-row{display:flex;align-items:center;justify-content:space-between;margin:13px 0;color:#cbc8c0;font-size:12px}.switch{appearance:none;width:31px;height:17px;border-radius:20px;background:#393b3d;position:relative;transition:.2s;cursor:pointer;margin:0}.switch:after{content:'';position:absolute;width:11px;height:11px;left:3px;top:3px;border-radius:50%;background:#aaa;transition:.2s}.switch:checked{background:#756448}.switch:checked:after{left:17px;background:#eee0c7}
+    .legend{display:grid;gap:11px}.legend-item{display:flex;align-items:center;gap:10px;color:#b0aea7;font-size:11px}.swatch{width:20px;height:11px;border-radius:2px;background:#54534e}.swatch.fog{background:#292b2a;border:1px dashed #575853}.swatch.room{background:#736a56}.swatch.corridor{height:5px;background:#93866c}.swatch.player{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 7px #88b9a077}.swatch.exit{width:9px;height:9px;background:var(--blue);transform:rotate(45deg)}
+    .map-wrap{position:relative;background:#111315;overflow:hidden;min-width:0;display:flex;flex-direction:column}.map-toolbar{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#151719;z-index:1}.crumb{display:flex;align-items:center;gap:8px;color:#a3a19a;font-size:11px}.crumb strong{font-weight:500;color:#e3ded3}.toolbar-actions{display:flex;gap:7px}.icon-btn{border:1px solid #353739;background:#202225;border-radius:3px;min-width:32px;height:30px;color:#b8b5ad;font:12px 'DM Mono',monospace}.icon-btn:hover,.icon-btn.active{border-color:#807054;color:#e5d2ae;background:#2a2823}.canvas-area{flex:1;position:relative;overflow:hidden;background-color:#141618;background-image:radial-gradient(#292b2c 0.7px,transparent .7px);background-size:20px 20px}.map-svg{width:100%;height:100%;display:block}.map-grid{opacity:.16}.area-outline{fill:#272824;stroke:#716b59;stroke-width:1.2;stroke-dasharray:5 5}.corridor{fill:none;stroke:#796f5b;stroke-width:18;stroke-linecap:round;stroke-linejoin:round}.corridor-edge{fill:none;stroke:#a69673;stroke-width:1;stroke-dasharray:2 5;opacity:.55}.room{fill:#48463d;stroke:#a39370;stroke-width:1.4}.room-explored{fill:#645b48}.detail{fill:none;stroke:#877d65;stroke-width:1;opacity:.55}.fog-shape{fill:#1b1d1e;stroke:#50514d;stroke-width:1.3;stroke-dasharray:4 5}.fog-path{fill:none;stroke:#343637;stroke-width:13;stroke-linecap:round}.terrain-texture{opacity:.24;pointer-events:none}.map-content{transform-origin:500px 350px;transition:transform .25s ease}.overlay{position:absolute;pointer-events:none}.coords{left:19px;bottom:17px;font:10px 'DM Mono',monospace;letter-spacing:.05em;color:#777a77;background:#17191bcc;padding:7px 9px;border:1px solid #343638}.north{right:20px;top:18px;width:31px;height:41px;border:1px solid #454643;background:#1b1d1ddd;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold);font:10px 'DM Mono',monospace}.north i{font-style:normal;font-size:15px;line-height:16px}.scale{right:21px;bottom:20px;color:#98958b;font:9px 'DM Mono',monospace}.scale:before{content:'';display:block;width:60px;height:5px;border:1px solid #858173;border-top:0;margin-bottom:5px}.map-controls{position:absolute;right:17px;top:74px;display:grid;gap:5px}.control-stack{display:grid;border:1px solid #383a3a;border-radius:3px;overflow:hidden;box-shadow:0 5px 20px #0005}.control-stack button{border:0;border-bottom:1px solid #383a3a;width:31px;height:30px;background:#1a1c1eee;color:#c5c1b8}.control-stack button:last-child{border:0}.control-stack button:hover{color:var(--gold)}.map-foot{height:37px;border-top:1px solid #282a2c;background:#151719;display:flex;align-items:center;justify-content:space-between;padding:0 17px;color:#858680;font:9px 'DM Mono',monospace;letter-spacing:.03em}.status-live{color:#c3a979}
+    .right .side-body{padding:18px}.player-card{border:1px solid #3c3d39;background:#202220;padding:14px;border-radius:3px}.player-top{display:flex;align-items:center;gap:11px}.avatar{height:33px;width:33px;border-radius:50%;border:1px solid #718c7b;background:#28362e;display:grid;place-items:center;color:var(--mint);font-size:15px}.player-name{font-weight:600;font-size:12px}.player-class{font:9px 'DM Mono',monospace;color:#92958c;margin-top:3px;letter-spacing:.08em}.player-coords{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;padding-top:12px;border-top:1px solid #383b37}.coord-label{font:9px 'DM Mono',monospace;color:#82847e;margin-bottom:5px}.coord-value{font:12px 'DM Mono',monospace;color:#ddd8cc}.provider-note{padding:10px;margin-top:10px;background:#28261f;border-left:2px solid var(--gold2);font-size:10px;color:#bcb5a5;line-height:1.6}.action{width:100%;border:1px solid #776346;background:#28251f;color:#d8c7a6;padding:10px;border-radius:3px;text-transform:uppercase;font:10px 'DM Mono',monospace;letter-spacing:.08em;margin-top:12px}.action:hover{background:#332d23}.marker-list{display:grid;gap:8px}.marker-row{display:flex;align-items:center;gap:10px;color:#c4c0b6;font-size:11px;padding:8px 9px;background:#1e2022;border:1px solid #303234}.marker-icon{color:var(--rust);font-size:14px}.marker-row small{margin-left:auto;color:#898a84;font:9px 'DM Mono',monospace}.empty{color:#777972;font-size:11px;padding:11px 0}.events{display:grid;gap:12px}.event{display:grid;grid-template-columns:9px 1fr;gap:9px;color:#c4c0b7;font-size:11px;line-height:1.45}.event-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);margin-top:4px}.event time{display:block;color:#7e817d;font:9px 'DM Mono',monospace;margin-top:4px}.small-btn{border:1px solid #3a3c3d;background:transparent;color:#afaca3;padding:6px 9px;font-size:10px;border-radius:2px}.small-btn:hover{border-color:#756448;color:#d8c7a6}
+    .notice{position:absolute;top:17px;left:50%;transform:translateX(-50%);font:9px 'DM Mono',monospace;letter-spacing:.07em;color:#beb9ac;background:#1b1d1eee;border:1px solid #42413b;border-radius:2px;padding:8px 11px;white-space:nowrap;z-index:1}.notice span{color:#d7b782}.modal-backdrop{position:fixed;inset:0;z-index:10;background:#0009;display:none;place-items:center}.modal-backdrop.open{display:grid}.modal{width:330px;background:#1b1d1f;border:1px solid #444548;padding:21px;box-shadow:0 20px 70px #0008}.modal h2{font:17px 'Playfair Display',serif;margin:0 0 7px}.modal p{font-size:11px;color:#96958d;line-height:1.6;margin:0 0 16px}.modal input{width:100%;border:1px solid #3d3f40;background:#121416;padding:10px;color:#ddd;border-radius:2px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.modal-actions button{padding:8px 12px;border-radius:2px;border:1px solid #48494a;background:#26282a;color:#c5c2b9;font-size:11px}.modal-actions .primary{border-color:#78684f;background:#393226;color:#e4d4b6}
+    @media(max-width:1100px){main{grid-template-columns:235px minmax(350px,1fr)}.right{display:none}.header-right{gap:10px}}
+    @media(max-width:720px){.app{grid-template-rows:58px 1fr}header{padding:0 14px}.brand-sub,.build-tag{display:none}.header-right{gap:8px}.source-tag{font-size:8px;padding:6px}main{height:calc(100vh - 58px);grid-template-columns:1fr}.left{display:none}.map-toolbar{height:48px;padding:0 12px}.canvas-area{min-height:0}.crumb{font-size:10px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="brand-mark">✳</div><div><div class="brand-name">ASTRAL</div><div class="brand-sub">EXTERNAL MAP RADAR</div></div></div>
+    <div class="header-right"><div class="build-tag">EARLY PROTOTYPE</div><div class="source-tag" id="sourceTag">SIMULATED DATA</div><div class="connection"><i class="dot"></i><span id="connectionText">OFFLINE MODE</span></div></div>
+  </header>
+  <main>
+    <aside class="left">
+      <div class="side-head"><span class="eyebrow">Atlas view</span><button class="small-btn" id="resetMap">Reset</button></div>
+      <div class="side-body">
+        <section class="section"><h3 class="section-title">Map source</h3><label class="field-label" for="provider">Geometry provider</label><select class="select" id="provider"><option value="demo">Demo layout · Offline</option><option value="poe2radar">POE2Radar · Local client</option><option value="empty">Blank canvas · Offline</option></select>
+          <div class="map-card"><div class="map-card-top"><span class="map-title" id="mapName">The Sunken Archive</span><span class="badge" id="mapBadge">DEMO</span></div><div class="map-meta">AREA <b id="areaName">The Drowned Reliquary</b><br>LAYOUT <b id="layoutSize">~1,180 × 840 units</b><br>SEED <b id="seed">SIM-7F2A-91</b></div></div>
+        </section>
+        <section class="section"><h3 class="section-title">Exploration</h3><div class="stat-row"><span>Revealed</span><b id="revealStat">42%</b></div><div class="stat-row"><span>Unexplored</span><b id="unexploredStat">58%</b></div><div class="stat-row"><span>Transitions</span><b id="transitionStat">3 found</b></div><div class="stat-row"><span>Landmarks</span><b id="landmarkStat">2 found</b></div></section>
+        <section class="section"><h3 class="section-title">Map layers</h3>
+          <div class="toggle-row"><span id="fogToggleLabel">Unexplored terrain</span><input class="switch" id="fogSwitch" type="checkbox" checked data-layer="fog"></div>
+          <div class="toggle-row"><span>Transitions</span><input class="switch" type="checkbox" checked data-layer="exits"></div>
+          <div class="toggle-row"><span>Landmarks</span><input class="switch" type="checkbox" checked data-layer="landmarks"></div>
+          <div class="toggle-row"><span>Grid overlay</span><input class="switch" type="checkbox" data-layer="grid"></div>
+        </section>
+        <section class="section"><h3 class="section-title">Legend</h3><div class="legend"><div class="legend-item"><i class="swatch room"></i><span id="roomLegend">Revealed room</span></div><div class="legend-item"><i class="swatch corridor"></i><span id="passageLegend">Revealed passage</span></div><div class="legend-item"><i class="swatch fog"></i><span id="fogLegend">Unexplored (simulated)</span></div><div class="legend-item"><i class="swatch player"></i><span id="playerLegend">Player (simulated)</span></div><div class="legend-item"><i class="swatch exit"></i>Transition / exit</div></div></section>
+      </div>
+    </aside>
+    <section class="map-wrap">
+      <div class="map-toolbar"><div class="crumb"><span id="actBreadcrumb">ACT II</span><span>›</span><strong id="areaBreadcrumb">The Drowned Reliquary</strong></div><div class="toolbar-actions"><button class="icon-btn active" id="northUp" title="North up">N↑</button><button class="icon-btn" id="playerUp" title="Player up">P↑</button><button class="icon-btn" id="follow" title="Follow player">◎</button></div></div>
+      <div class="canvas-area" id="canvasArea">
+        <div class="notice" id="demoNotice"><span>DEMO GEOMETRY</span> · Not sourced from Path of Exile 2</div>
+        <svg class="map-svg" id="mapSvg" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" aria-label="Simulated dungeon map">
+          <defs><pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#7f807a" stroke-width=".6"/></pattern><pattern id="stone" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 7h7m3 0h12M5 18h9m4 0h4" stroke="#c3ae80" stroke-width=".7" opacity=".22"/></pattern><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g class="map-content" id="mapContent">
+            <rect class="map-grid" id="gridLayer" x="0" y="0" width="1000" height="700" fill="url(#gridPattern)" style="display:none"/>
+            <g id="liveMap" style="display:none"><image id="liveTerrainImage" x="0" y="0" image-rendering="pixelated"/><g id="liveExits"></g><g id="liveLandmarks"></g><g id="liveCustomMarkers"></g><g id="livePlayer"><circle r="14" fill="#88b9a022" stroke="#88b9a0" stroke-width="1.5"/><path d="M0-10L6 6 0 3-6 6z" fill="#a9d2b9"/><circle r="2" fill="#e5f6e9"/></g></g>
+            <g id="demoMap">
+              <!-- map silhouette and revealed passage network -->
+              <path class="area-outline" d="M110 182l72-45 97-11 48 25 57-30 83 15 65-33 83 38 79-6 56 41 77 6 37 59-20 70 28 66-43 63-76 19-52 58-88-4-58 41-86-20-53 22-89-30-52 8-54-48-74-12-24-54-53-21 10-69-30-53z"/>
+              <g class="terrain-texture"><path d="M110 182l72-45 97-11 48 25 57-30 83 15 65-33 83 38 79-6 56 41 77 6 37 59-20 70 28 66-43 63-76 19-52 58-88-4-58 41-86-20-53 22-89-30-52 8-54-48-74-12-24-54-53-21 10-69-30-53z" fill="url(#stone)"/></g>
+              <g id="routes">
+                <path class="corridor" d="M501 352L403 334 334 279 263 251 207 204M403 334L340 388 281 443 224 478M501 352L563 301 629 278 697 227 770 214M563 301L589 370 653 418 704 478 783 507M501 352L469 421 439 493 389 548M469 421L533 477 586 531"/>
+                <path class="corridor-edge" d="M501 352L403 334 334 279 263 251 207 204M403 334L340 388 281 443 224 478M501 352L563 301 629 278 697 227 770 214M563 301L589 370 653 418 704 478 783 507M501 352L469 421 439 493 389 548M469 421L533 477 586 531"/>
+              </g>
+              <g id="rooms">
+                <path class="room room-explored" d="M462 312h81l26 23-5 38-29 22h-73l-28-19 2-42z"/><rect class="room room-explored" x="174" y="170" width="67" height="66" rx="9" transform="rotate(-12 207 203)"/><path class="room" d="M303 253l17-27 38-4 28 21-5 37-30 17-40-9z"/><rect class="room room-explored" x="245" y="418" width="70" height="57" rx="8" transform="rotate(-8 280 446)"/><path class="room" d="M186 451l29-15 28 18 1 34-26 16-31-12z"/><path class="room room-explored" d="M373 520l30-16 33 15 5 39-27 22-39-15z"/><rect class="room" x="435" y="468" width="64" height="51" rx="7" transform="rotate(8 467 494)"/><path class="room" d="M539 511l30-13 37 20-4 40-33 20-34-20z"/><path class="room room-explored" d="M609 255l30-19 42 10 15 29-18 34-44-4-28-21z"/><rect class="room room-explored" x="671" y="190" width="65" height="60" rx="10" transform="rotate(-9 703 220)"/><path class="room" d="M679 454l27-17 37 12 15 30-17 33-40-1-27-24z"/><path class="room room-explored" d="M755 481l35-10 30 24-4 38-31 20-34-20z"/><path class="room" d="M625 399l29-13 29 22-1 34-32 18-31-22z"/>
+                <path class="detail" d="M478 331h42v37h-42zM185 186h38v33h-38zM691 202h27v34h-27zM766 495h34v27h-34zM382 531h28v25h-28z"/>
+              </g>
+              <g id="fogLayer">
+                <path class="fog-path" d="M501 352L516 242 517 171M334 279L342 195M281 443L314 526M629 278L640 169M704 478L667 563M439 493L467 595"/>
+                <path class="fog-shape" d="M484 145l34-29 43 8 21 32-14 35-39 14-37-19z"/><path class="fog-shape" d="M304 164l29-17 36 18 8 31-28 21-38-13z"/><path class="fog-shape" d="M617 133l35-18 38 20 5 32-29 21-42-13z"/><path class="fog-shape" d="M282 505l33-16 34 22 2 35-28 20-37-16z"/><path class="fog-shape" d="M643 537l32-18 39 15 8 37-31 22-43-15z"/><path class="fog-shape" d="M444 577l33-18 35 22 2 34-32 18-38-15z"/>
+              </g>
+              <g id="exitLayer" fill="#83a7cc" stroke="#c0d7ee" stroke-width="1.2"><path d="M199 194l10 10-10 10-10-10z"/><path d="M778 497l10 10-10 10-10-10z"/><path d="M579 520l10 10-10 10-10-10z"/></g>
+              <g id="landmarkLayer"><g transform="translate(701 214)"><circle r="12" fill="#27251f" stroke="#c4a878"/><path d="M0-7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#c4a878"/></g><g transform="translate(404 541)"><circle r="11" fill="#27251f" stroke="#cb856e"/><path d="M-4-4h8v8h-8z" fill="#cb856e"/></g></g>
+              <g id="customMarkers"></g>
+              <g id="playerMark" transform="translate(501 352)" filter="url(#glow)"><circle r="13" fill="#88b9a022" stroke="#88b9a0" stroke-width="1"/><path d="M0-9L6 6 0 3-6 6z" fill="#a9d2b9"/><circle r="2" fill="#e5f6e9"/></g>
+            </g>
+          </g>
+        </svg>
+        <div class="map-controls"><div class="control-stack"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="centerMap" aria-label="Center map">⌖</button></div><button class="icon-btn" id="addMarker" title="Add marker">＋</button></div>
+        <div class="overlay coords" id="coords">X 0.00 &nbsp; Y 0.00</div><div class="overlay north"><span>N</span><i id="northArrow">↑</i></div><div class="overlay scale">100 m</div>
+      </div>
+      <div class="map-foot"><span>GEOMETRY: <b class="status-live" id="geometryStatus">SIMULATED</b> &nbsp;·&nbsp; TRACKING: <b class="status-live" id="trackerStatus">SIMULATED</b></span><span>Drag to pan · Scroll to zoom</span></div>
+    </section>
+    <aside class="right">
+      <div class="side-head"><span class="eyebrow">Field report</span><span class="dot"></span></div>
+      <div class="side-body">
+        <section class="section"><h3 class="section-title">Adventurer</h3><div class="player-card"><div class="player-top"><div class="avatar">♙</div><div><div class="player-name">Wayfarer</div><div class="player-class">POSITION PROVIDER</div></div></div><div class="player-coords"><div><div class="coord-label">POSITION X</div><div class="coord-value" id="playerX">501.0</div></div><div><div class="coord-label">POSITION Y</div><div class="coord-value" id="playerY">352.0</div></div></div></div><div class="provider-note" id="providerNote">Position is animated demo data. No game process, memory, or network is being read.</div></section>
+        <section class="section"><h3 class="section-title">Custom markers <button class="small-btn" id="addMarker2" style="float:right;margin-top:-7px">＋ Add</button></h3><div class="marker-list" id="markerList"><div class="empty" id="markerEmpty">No custom markers placed.</div></div></section>
+        <section class="section" id="nearbySection"><h3 class="section-title">Nearby intel</h3><div class="events"><div class="event"><i class="event-dot"></i><div>Unidentified passage ahead<time>46m · NORTH</time></div></div><div class="event"><i class="event-dot" style="background:var(--rust)"></i><div>Forgotten reliquary<time>83m · SOUTHWEST</time></div></div><div class="event"><i class="event-dot" style="background:#777a75"></i><div>Way back · Entry<time>191m · WEST</time></div></div></div></section>
+        <section class="section"><h3 class="section-title">Orientation</h3><label class="field-label" for="rotationMode">Radar rotation</label><select class="select" id="rotationMode"><option value="north">North up</option><option value="player">Player up</option></select><div class="toggle-row"><span>Follow player</span><input class="switch" type="checkbox" id="followSwitch"></div></section>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="modal-backdrop" id="markerModal"><div class="modal"><h2>Place a marker</h2><p>Click a location on the map to place a simulated marker. Give it a short label.</p><input id="markerLabel" maxlength="28" placeholder="e.g. Check this room" /><div class="modal-actions"><button id="cancelMarker">Cancel</button><button class="primary" id="placeMarker">Choose location</button></div></div></div>
+<script type="module">
+ import { createGeometryProvider } from './map-provider.js';
+ import { startSimulatedPlayer, startPoe2Player } from './player-tracker.js';
+(()=>{
+ const $=s=>document.querySelector(s), content=$('#mapContent'), area=$('#canvasArea');let scale=1,tx=0,ty=0,drag=null,rotation='north',heading=-90,follow=false,markerMode=false,markerName='Waypoint',markerCount=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function transform(){content.style.transform=`translate(${tx}px,${ty}px) scale(${scale}) ${rotation==='player'?`rotate(${-90-heading}deg)`:''}`;}
+ function updateCompass(){const arrow=$('#northArrow');arrow.style.transform=rotation==='north'?'':`rotate(${-90-heading}deg)`;}
+ function focusPlayer(){const mark=$('#provider').value==='poe2radar'?$('#livePlayer'):$('#playerMark'),pt=$('#mapSvg').createSVGPoint();const rect=area.getBoundingClientRect();const pos=pt.matrixTransform(mark.getScreenCTM());tx+=rect.left+rect.width/2-pos.x;ty+=rect.top+rect.height/2-pos.y;transform()}
+ function zoom(f){scale=clamp(scale*f,.58,2.3);transform()}
+ $('#zoomIn').onclick=()=>zoom(1.16);$('#zoomOut').onclick=()=>zoom(.86);$('#centerMap').onclick=()=>{scale=1;tx=0;ty=0;transform()};$('#resetMap').onclick=()=>{scale=1;tx=0;ty=0;transform()};
+ area.addEventListener('pointerdown',e=>{if(markerMode)return;drag={x:e.clientX-tx,y:e.clientY-ty};area.setPointerCapture(e.pointerId)});area.addEventListener('pointermove',e=>{if(drag){tx=e.clientX-drag.x;ty=e.clientY-drag.y;transform()}});area.addEventListener('pointerup',()=>drag=null);area.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.08:.92)},{passive:false});
+ function setRotation(v){rotation=v;$('#rotationMode').value=v;$('#northUp').classList.toggle('active',v==='north');$('#playerUp').classList.toggle('active',v==='player');$('#northArrow').textContent='↑';updateCompass();transform();}
+ $('#northUp').onclick=()=>setRotation('north');$('#playerUp').onclick=()=>setRotation('player');$('#rotationMode').onchange=e=>setRotation(e.target.value);$('#follow').onclick=()=>{follow=!follow;$('#follow').classList.toggle('active',follow);$('#followSwitch').checked=follow};$('#followSwitch').onchange=e=>{follow=e.target.checked;$('#follow').classList.toggle('active',follow)};
+ document.querySelectorAll('[data-layer]').forEach(el=>el.onchange=()=>{const layer=el.dataset.layer;if(layer==='fog')$('#fogLayer').style.display=el.checked?'':'none';if(layer==='exits'){$('#exitLayer').style.display=el.checked?'':'none';$('#liveExits').style.display=el.checked?'':'none'}if(layer==='landmarks'){$('#landmarkLayer').style.display=el.checked?'':'none';$('#liveLandmarks').style.display=el.checked?'':'none'}if(layer==='grid')$('#gridLayer').style.display=el.checked?'':'none'});
+  const geometryProvider=createGeometryProvider();let stopPlayer=null,providerLoadId=0,areaRefreshTimer=null,areaRefreshInProgress=false,areaRefreshDelay=500;
+  function scheduleAreaRefresh(){
+    if(areaRefreshTimer||areaRefreshInProgress||$('#provider').value!=='poe2radar')return;
+    areaRefreshTimer=setTimeout(async()=>{
+      areaRefreshTimer=null;
+      if($('#provider').value!=='poe2radar')return;
+      areaRefreshInProgress=true;let retry=false;
+      try{await loadProvider('poe2radar');areaRefreshDelay=500}
+      catch{$('#geometryStatus').textContent='AREA LOADING · RETRYING';areaRefreshDelay=Math.min(areaRefreshDelay*2,5000);retry=true}
+      finally{areaRefreshInProgress=false;if(retry)scheduleAreaRefresh()}
+    },areaRefreshDelay);
+  }
+ function svgMarker(container,item,color,diamond=false,label=''){
+   const ns='http://www.w3.org/2000/svg',g=document.createElementNS(ns,'g');g.setAttribute('transform',`translate(${item.x} ${item.y})`);
+   const shape=document.createElementNS(ns,diamond?'path':'circle');shape.setAttribute('fill',color);shape.setAttribute('stroke','#ded8c7');shape.setAttribute('stroke-width','1');
+   if(diamond)shape.setAttribute('d','M0 -7L7 0 0 7-7 0z');else{shape.setAttribute('r','5')}
+   const title=document.createElementNS(ns,'title');title.textContent=label;g.append(shape,title);container.append(g);
+ }
+ async function loadProvider(id){
+    const loadId=++providerLoadId;
+   const data=await geometryProvider.load(id);
+    if(loadId!==providerLoadId)return;
+   $('#demoMap').style.display=data.visible?'':'none';$('#liveMap').style.display=data.live?'':'none';
+   if(stopPlayer){stopPlayer();stopPlayer=null}
+   if(data.live){
+     $('#mapSvg').setAttribute('viewBox',`0 0 ${data.width} ${data.height}`);content.style.transformOrigin=`${data.width/2}px ${data.height/2}px`;
+     const cv=document.createElement('canvas');cv.width=data.width;cv.height=data.height;const cx=cv.getContext('2d'),im=cx.createImageData(data.width,data.height),raw=Uint8Array.from(atob(data.walkable),c=>c.charCodeAt(0));
+     for(let i=0;i<raw.length;i++){const p=i*4;if(raw[i]){im.data[p]=157;im.data[p+1]=144;im.data[p+2]=112;im.data[p+3]=255}else{im.data[p]=20;im.data[p+1]=22;im.data[p+2]=22;im.data[p+3]=0}}
+     cx.putImageData(im,0,0);$('#liveTerrainImage').setAttribute('width',data.width);$('#liveTerrainImage').setAttribute('height',data.height);$('#liveTerrainImage').setAttribute('href',cv.toDataURL('image/png'));
+     $('#livePlayer').setAttribute('transform',`translate(${data.player?.x??data.width/2} ${data.player?.y??data.height/2})`);
+     $('#liveExits').replaceChildren();data.exits.forEach(e=>svgMarker($('#liveExits'),e,'#83a7cc',true,e.name||e.metadata));
+     $('#liveLandmarks').replaceChildren();data.landmarks.forEach(m=>svgMarker($('#liveLandmarks'),m,'#c4a878',false,m.curatedName||m.name));
+      stopPlayer=startPoe2Player(({x,y,areaHash,heading:angle})=>{if(areaHash!==data.areaHash){$('#geometryStatus').textContent='AREA CHANGED · LOADING';scheduleAreaRefresh();return}heading=angle;$('#livePlayer').setAttribute('transform',`translate(${x} ${y})`);$('#playerX').textContent=x.toFixed(1);$('#playerY').textContent=y.toFixed(1);$('#coords').innerHTML=`GRID X ${x.toFixed(1)} &nbsp; Y ${y.toFixed(1)}`;updateCompass();transform();if(follow)requestAnimationFrame(focusPlayer)});
+   }else{
+     if(id==='demo')stopPlayer=startDemoPlayer();$('#mapSvg').setAttribute('viewBox','0 0 1000 700');content.style.transformOrigin='500px 350px';
+   }
+   $('#mapName').textContent=data.name;$('#mapBadge').textContent=data.badge;$('#areaName').textContent=data.area;$('#layoutSize').textContent=data.size;$('#seed').textContent=data.seed;
+    const acts=['','I','II','III','IV'];const act=Number(data.areaAct);$('#actBreadcrumb').textContent=data.live?(act>0?`ACT ${acts[act]||act}`:'LIVE AREA'):(id==='demo'?'ACT II':'OFFLINE');$('#areaBreadcrumb').textContent=data.area||data.name;
+   $('#geometryStatus').textContent=data.status;$('#revealStat').textContent=data.revealed;$('#unexploredStat').textContent=data.unexplored;
+   $('#fogSwitch').disabled=data.live;$('#fogToggleLabel').textContent=data.live?'Exploration fog unavailable':'Unexplored terrain';
+   $('#demoNotice').style.display=data.live?'none':'';$('#sourceTag').textContent=data.live?'LOCAL CLIENT DATA':'SIMULATED DATA';$('#connectionText').textContent=data.live?'LOCAL CLIENT':'OFFLINE MODE';
+   $('#trackerStatus').textContent=data.live?'LOCAL API':'SIMULATED';$('#providerNote').textContent=data.live?'Player position is read from POE2Radar on localhost. This page does not attach to the game process.':'Position is animated demo data. No game process, memory, or network is being read.';
+   $('#roomLegend').textContent=data.live?'Walkable terrain grid':'Revealed room';$('#passageLegend').textContent=data.live?'':'Revealed passage';$('#passageLegend').parentElement.style.display=data.live?'none':'';
+   $('#fogLegend').textContent=data.live?'Exploration state unavailable':'Unexplored (simulated)';$('#playerLegend').textContent=data.live?'Player (POE2Radar)':'Player (simulated)';$('#nearbySection').style.display=data.live?'none':'';
+   $('#transitionStat').textContent=data.live?`${data.exits.length} found`:'3 found';$('#landmarkStat').textContent=data.live?`${data.landmarks.length} found`:'2 found';transform();
+ }
+ $('#provider').onchange=async e=>{try{await loadProvider(e.target.value)}catch(err){$('#provider').value='demo';await loadProvider('demo');alert(`Could not load POE2Radar data: ${err.message}. Start POE2Radar and open this page at http://localhost:7777/radar.`)}};
+ const modal=$('#markerModal');function openMarker(){modal.classList.add('open');$('#markerLabel').value='';setTimeout(()=>$('#markerLabel').focus(),0)}$('#addMarker').onclick=openMarker;$('#addMarker2').onclick=openMarker;$('#cancelMarker').onclick=()=>modal.classList.remove('open');
+ $('#placeMarker').onclick=()=>{markerName=$('#markerLabel').value.trim()||'Waypoint';markerMode=true;modal.classList.remove('open');$('#canvasArea').style.cursor='crosshair';$('#canvasArea').title='Click to place marker';};
+ area.addEventListener('click',e=>{if(!markerMode)return;const svg=$('#mapSvg'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(content.getScreenCTM().inverse()),x=p.x,y=p.y;markerCount++;let g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x} ${y})`);g.innerHTML='<circle r="10" fill="#30231f" stroke="#cb856e" stroke-width="1.5"/><path d="M0-6L5 0 0 6-5 0z" fill="#cb856e"/>';const group=$('#provider').value==='poe2radar'?$('#liveCustomMarkers'):$('#customMarkers');group.appendChild(g);let row=document.createElement('div');row.className='marker-row';row.innerHTML=`<span class="marker-icon">◇</span><span>${markerName.replace(/[<>]/g,'')}</span><small>${Math.round(x)}, ${Math.round(y)}</small>`;$('#markerList').appendChild(row);$('#markerEmpty')?.remove();markerMode=false;area.style.cursor='';area.title='';});
+ function startDemoPlayer(){return startSimulatedPlayer(({x,y,heading:angle})=>{if($('#provider').value!=='demo')return;heading=angle;$('#playerMark').setAttribute('transform',`translate(${x} ${y})`);$('#playerX').textContent=x.toFixed(1);$('#playerY').textContent=y.toFixed(1);$('#coords').innerHTML=`X ${x.toFixed(2)} &nbsp; Y ${y.toFixed(2)}`;updateCompass();transform();if(follow)requestAnimationFrame(focusPlayer)})}
+ stopPlayer=startDemoPlayer();
+})();
+</script>
+</body>
+</html>
